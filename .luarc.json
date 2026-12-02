@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "LuaJIT",
+  "workspace.library": [
+    "${env:VIMRUNTIME}/lua",
+    "${3rd}/luv/library",
+    "~/.local/share/nvim/lazy/ui/nvchad_types",
+    "~/.local/share/nvim/lazy/lazy.nvim/lua/lazy",
+    "~/.local/share/nvim/lazy/snacks.nvim/lua"
+  ]
+}
