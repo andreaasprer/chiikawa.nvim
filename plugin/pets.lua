@@ -1,0 +1,6 @@
+vim.api.nvim_create_user_command("PetShow", function()
+  require("pets").show()
+end, {})
+vim.api.nvim_create_user_command("PetHide", function()
+  require("pets").hide()
+end, {})
