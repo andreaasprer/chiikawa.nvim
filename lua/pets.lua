@@ -7,7 +7,9 @@ local W, H = utils.W, utils.H
 local win, buf
 
 function M.show()
-  if win and vim.api.nvim_win_is_valid(win) then return end
+  if win and vim.api.nvim_win_is_valid(win) then
+    return
+  end
 
   buf = vim.api.nvim_create_buf(false, true)
   win = vim.api.nvim_open_win(buf, false, {
@@ -28,10 +30,14 @@ end
 
 function M.hide()
   utils.HidePet()
-  if win and vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
+  if win and vim.api.nvim_win_is_valid(win) then
+    vim.api.nvim_win_close(win, true)
+  end
   win = nil
 end
 
-function M.setup() M.show() end
+function M.setup()
+  M.show()
+end
 
 return M
