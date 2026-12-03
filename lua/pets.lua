@@ -1,6 +1,7 @@
--- Floating window for the pet; the image itself is drawn by pets/utils.lua.
+-- Floating window for the pet;
 -- Try:  :lua require("pets").show()   /   .hide()
 local utils = require("pets.utils")
+local animations = require("pets.animations")
 local M = {}
 
 local W, H = utils.W, utils.H
@@ -25,10 +26,11 @@ function M.show()
   })
   vim.wo[win].winblend = 100 -- see-through, so only the image shows
 
-  utils.ShowPet(buf)
+  animations.start(buf)
 end
 
 function M.hide()
+  animations.stop()
   utils.HidePet()
   if win and vim.api.nvim_win_is_valid(win) then
     vim.api.nvim_win_close(win, true)

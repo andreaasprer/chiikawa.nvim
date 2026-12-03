@@ -1,22 +1,50 @@
 local M = {}
 
 M.W, M.H = 4, 2
-local image
 
-function M.ShowPet(buf)
-  local source = vim.api.nvim_get_runtime_file("media/hachiware/idle/1.png", false)[1]
-  image = Snacks.image.placement.new(buf, source, {
+local shown
+local pending
+
+function M.LoadFrame(src)
+  return Snacks.image.image.new(src)
+end
+
+function M.ShowFrame(buf, frame)
+  if pending then
+    pending:close()
+  end
+  local p ---@type snacks.image.Placement
+  p = Snacks.image.placement.new(buf, frame.src, {
     pos = { 1, 0 },
     width = M.W,
     height = M.H,
+    -- Snacks moves the real cursor to draw (WezTerm), so save/restore it
+    on_update_pre = function()
+      Snacks.image.terminal.write("\x1b7")
+    end,
+    on_update = function()
+      Snacks.image.terminal.write("\x1b8")
+      if p ~= pending then
+        return
+      end
+      -- close the old frame only once the new one is drawn, or it blinks
+      if shown then
+        shown:close()
+      end
+      shown, pending = p, nil
+    end,
   })
+  pending = p
 end
 
 function M.HidePet()
-  if image then
-    image:close()
-    image = nil
+  if pending then
+    pending:close()
   end
+  if shown then
+    shown:close()
+  end
+  shown, pending = nil, nil
 end
 
 return M
