@@ -13,10 +13,11 @@ function M.ShowFrame(buf, frame)
   if pending then
     pending:close()
   end
+  local win = vim.fn.bufwinid(buf)
   local p ---@type snacks.image.Placement
   p = Snacks.image.placement.new(buf, frame.src, {
     pos = { 1, 0 },
-    width = M.W,
+    width = win ~= -1 and vim.api.nvim_win_get_width(win) or M.W, -- fill the pet window
     height = M.H,
     -- Snacks moves the real cursor to draw (WezTerm), so save/restore it
     on_update_pre = function()
