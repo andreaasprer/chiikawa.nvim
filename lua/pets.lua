@@ -41,6 +41,7 @@ function M.hide()
   vim.api.nvim_clear_autocmds({ group = augroup })
   animations.stop()
   utils.HidePet()
+  animations.unload()
   if win and vim.api.nvim_win_is_valid(win) then
     vim.api.nvim_win_close(win, true)
   end

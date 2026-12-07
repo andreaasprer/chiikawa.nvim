@@ -2,6 +2,7 @@ local utils = require("pets.utils")
 local M = {}
 
 local timer
+local frames = {}
 
 function M.frame_paths(pet, name)
   local dir = vim.api.nvim_get_runtime_file(("media/%s/%s"):format(pet, name), false)[1]
@@ -19,6 +20,14 @@ function M.stop()
     timer:close()
     timer = nil
   end
+end
+
+--- Free the loaded frames' image data in the terminal.
+function M.unload()
+  for _, frame in ipairs(frames) do
+    utils.UnloadFrame(frame)
+  end
+  frames = {}
 end
 
 --- Pause the timer, keeping the current frame.
@@ -41,7 +50,7 @@ function M.start(buf, opts)
   opts = vim.tbl_extend("force", { pet = "hachiware", name = "idle", fps = 6 }, opts or {})
   M.stop()
 
-  local frames = vim.tbl_map(utils.LoadFrame, opts.paths or M.frame_paths(opts.pet, opts.name))
+  frames = vim.tbl_map(utils.LoadFrame, opts.paths or M.frame_paths(opts.pet, opts.name))
   if #frames == 0 then
     return
   end

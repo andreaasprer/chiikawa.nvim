@@ -5,13 +5,30 @@ M.W, M.H = 4, 2
 local shown
 local pending
 
+-- Snacks' debounce timer in p.update is never closed, so every placement
+-- (and all it references) stays alive; close it along with the placement.
+local function close(p)
+  p:close()
+  for i = 1, math.huge do
+    local name, value = debug.getupvalue(p.update, i)
+    if not name then
+      break
+    elseif name == "timer" then
+      if not value:is_closing() then
+        value:close()
+      end
+      break
+    end
+  end
+end
+
 function M.LoadFrame(src)
   return Snacks.image.image.new(src)
 end
 
 function M.ShowFrame(buf, frame)
   if pending then
-    pending:close()
+    close(pending)
   end
   local win = vim.fn.bufwinid(buf)
   local p ---@type snacks.image.Placement
@@ -30,7 +47,7 @@ function M.ShowFrame(buf, frame)
       end
       -- close the old frame only once the new one is drawn, or it blinks
       if shown then
-        shown:close()
+        close(shown)
       end
       shown, pending = p, nil
     end,
@@ -40,12 +57,21 @@ end
 
 function M.HidePet()
   if pending then
-    pending:close()
+    close(pending)
   end
   if shown then
-    shown:close()
+    close(shown)
   end
   shown, pending = nil, nil
+end
+
+-- Snacks only deletes placements and keeps the image in the terminal for reuse,
+-- so free the image data too and let Snacks send it again next time.
+function M.UnloadFrame(frame)
+  if frame.sent then
+    Snacks.image.terminal.request({ a = "d", d = "I", i = frame.id })
+    frame.sent = false
+  end
 end
 
 return M
